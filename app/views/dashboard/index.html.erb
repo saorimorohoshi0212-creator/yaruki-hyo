@@ -1,0 +1,112 @@
+<%# スコアカード %>
+<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <p class="text-xs text-gray-400"><%= @today.strftime("%Y年%m月") %></p>
+      <p class="text-sm font-bold text-gray-700">今月のスコア</p>
+    </div>
+    <div class="text-right">
+      <p class="text-4xl font-bold <%= @score_label[:color] %>"><%= @score %><span class="text-lg">点</span></p>
+      <p class="text-sm <%= @score_label[:color] %>"><%= @score_label[:emoji] %> <%= @score_label[:label] %></p>
+    </div>
+  </div>
+  <div class="w-full bg-gray-100 rounded-full h-3">
+    <div class="h-3 rounded-full bg-gradient-to-r from-pink-400 to-pink-600 transition-all" style="width: <%= @score %>%"></div>
+  </div>
+</div>
+
+<%# お小遣い・食費カード %>
+<div class="grid grid-cols-2 gap-3 mb-4">
+  <div class="bg-white rounded-2xl shadow-sm p-4">
+    <p class="text-xs text-gray-400 mb-1">💴 お小遣い</p>
+    <% if @budget.allowance_budget.present? && @budget.allowance_budget > 0 %>
+      <% remaining = @budget.allowance_budget - @allowance_spent %>
+      <p class="text-lg font-bold <%= remaining >= 0 ? 'text-gray-800' : 'text-red-500' %>">
+        <%= number_with_delimiter(remaining) %>円
+      </p>
+      <p class="text-xs text-gray-400">残り</p>
+      <div class="mt-2 w-full bg-gray-100 rounded-full h-1.5">
+        <% pct = [(@allowance_spent.to_f / @budget.allowance_budget * 100).to_i, 100].min %>
+        <div class="h-1.5 rounded-full <%= pct >= 100 ? 'bg-red-400' : 'bg-green-400' %>" style="width: <%= pct %>%"></div>
+      </div>
+    <% else %>
+      <p class="text-xs text-gray-400">予算未設定</p>
+      <%= link_to "設定する →", edit_monthly_budget_path(@today.strftime("%Y-%m")), class: "text-xs text-pink-500 mt-1 block" %>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm p-4">
+    <p class="text-xs text-gray-400 mb-1">🍱 食費</p>
+    <% if @budget.food_budget.present? && @budget.food_budget > 0 %>
+      <% remaining = @budget.food_budget - @food_spent %>
+      <p class="text-lg font-bold <%= remaining >= 0 ? 'text-gray-800' : 'text-red-500' %>">
+        <%= number_with_delimiter(remaining) %>円
+      </p>
+      <p class="text-xs text-gray-400">残り</p>
+      <div class="mt-2 w-full bg-gray-100 rounded-full h-1.5">
+        <% pct = [(@food_spent.to_f / @budget.food_budget * 100).to_i, 100].min %>
+        <div class="h-1.5 rounded-full <%= pct >= 100 ? 'bg-red-400' : 'bg-yellow-400' %>" style="width: <%= pct %>%"></div>
+      </div>
+    <% else %>
+      <p class="text-xs text-gray-400">予算未設定</p>
+      <%= link_to "設定する →", edit_monthly_budget_path(@today.strftime("%Y-%m")), class: "text-xs text-pink-500 mt-1 block" %>
+    <% end %>
+  </div>
+</div>
+
+<%# 外食カード %>
+<div class="bg-white rounded-2xl shadow-sm p-4 mb-4 flex items-center justify-between">
+  <div>
+    <p class="text-xs text-gray-400">🍽️ 外食回数</p>
+    <p class="text-2xl font-bold text-gray-800"><%= @dining_out_count %><span class="text-sm text-gray-400">回 / <%= @setting.dining_out_limit %>回まで</span></p>
+  </div>
+  <span class="text-2xl"><%= @dining_out_count <= @setting.dining_out_limit ? "👍" : "😅" %></span>
+</div>
+
+<%# 今日のタスク %>
+<div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <p class="font-bold text-gray-700">📝 今日のタスク</p>
+    <%= link_to "管理", tasks_path, class: "text-xs text-pink-500" %>
+  </div>
+  <% if @tasks.empty? %>
+    <p class="text-sm text-gray-400 text-center py-4">タスクがまだありません</p>
+    <%= link_to "タスクを追加する", new_task_path, class: "block text-center text-sm text-pink-500 mt-2" %>
+  <% else %>
+    <div class="space-y-2">
+      <% @tasks.each do |task| %>
+        <% completed = task.completed_today? %>
+        <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xl"><%= task.emoji %></span>
+            <span class="text-sm <%= completed ? 'line-through text-gray-300' : 'text-gray-700' %>"><%= task.name %></span>
+            <span class="text-xs text-pink-400">+<%= task.points %>pt</span>
+          </div>
+          <% if completed %>
+            <%= button_to task_task_completion_path(task, task.task_completions.find_by(completed_on: Date.today)),
+                method: :delete,
+                class: "w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-lg font-bold" do %>
+              ✓
+            <% end %>
+          <% else %>
+            <%= button_to task_task_completions_path(task),
+                params: { completed_on: Date.today },
+                class: "w-8 h-8 rounded-full border-2 border-gray-200 text-gray-400 flex items-center justify-center" do %>
+              ○
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%# クイックアクション %>
+<div class="flex gap-3 mb-4">
+  <%= link_to new_expense_path, class: "flex-1 bg-pink-500 text-white rounded-2xl py-3 text-center text-sm font-bold shadow-sm" do %>
+    💰 支出を記録
+  <% end %>
+  <%= link_to edit_monthly_budget_path(@today.strftime("%Y-%m")), class: "flex-1 bg-white text-pink-500 border border-pink-200 rounded-2xl py-3 text-center text-sm font-bold shadow-sm" do %>
+    📊 予算を設定
+  <% end %>
+</div>

@@ -1,0 +1,48 @@
+<div class="mb-4">
+  <h1 class="text-xl font-bold text-gray-800">🏆 スコアルール設定</h1>
+  <p class="text-sm text-gray-400">合計が100点になるように設定しよう</p>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm p-5">
+  <%= form_with model: @setting, url: score_setting_path, method: :patch, class: "space-y-5" do |f| %>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">💴 お小遣い予算内で達成（点）</label>
+      <%= f.number_field :allowance_points, min: 0, max: 100,
+          class: "w-full border border-gray-200 rounded-xl px-4 py-3 text-xl font-bold text-right focus:outline-none focus:ring-2 focus:ring-pink-300",
+          inputmode: "numeric" %>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">🍱 食費予算内で達成（点）</label>
+      <%= f.number_field :food_points, min: 0, max: 100,
+          class: "w-full border border-gray-200 rounded-xl px-4 py-3 text-xl font-bold text-right focus:outline-none focus:ring-2 focus:ring-pink-300",
+          inputmode: "numeric" %>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">🍽️ 外食を抑えた月の上限回数</label>
+      <%= f.number_field :dining_out_limit, min: 0,
+          class: "w-full border border-gray-200 rounded-xl px-4 py-3 text-xl font-bold text-right focus:outline-none focus:ring-2 focus:ring-pink-300",
+          inputmode: "numeric" %>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">🍽️ 外食制限内で達成（点）</label>
+      <%= f.number_field :dining_out_points, min: 0, max: 100,
+          class: "w-full border border-gray-200 rounded-xl px-4 py-3 text-xl font-bold text-right focus:outline-none focus:ring-2 focus:ring-pink-300",
+          inputmode: "numeric" %>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">📝 タスク達成ポイント上限（0=スコアに含めない）</label>
+      <%= f.number_field :task_points, min: 0, max: 100,
+          class: "w-full border border-gray-200 rounded-xl px-4 py-3 text-xl font-bold text-right focus:outline-none focus:ring-2 focus:ring-pink-300",
+          inputmode: "numeric" %>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <%= f.submit "保存する", class: "flex-1 bg-pink-500 text-white rounded-xl py-3 font-bold cursor-pointer hover:bg-pink-600 transition-colors" %>
+      <%= link_to "キャンセル", tasks_path, class: "flex-1 bg-gray-100 text-gray-600 rounded-xl py-3 font-bold text-center" %>
+    </div>
+  <% end %>
+</div>

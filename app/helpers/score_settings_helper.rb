@@ -1,0 +1,2 @@
+module ScoreSettingsHelper
+end

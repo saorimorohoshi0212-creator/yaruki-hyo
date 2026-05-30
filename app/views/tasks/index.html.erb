@@ -1,0 +1,57 @@
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-bold text-gray-800">⚙️ 設定</h1>
+</div>
+
+<%# タスク管理 %>
+<div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <p class="font-bold text-gray-700">📝 タスク一覧</p>
+    <%= link_to "+ 追加", new_task_path, class: "text-sm text-pink-500 font-medium" %>
+  </div>
+  <% if @tasks.empty? %>
+    <p class="text-sm text-gray-400 text-center py-4">タスクがまだありません</p>
+  <% else %>
+    <div class="space-y-1">
+      <% @tasks.each do |task| %>
+        <%= link_to edit_task_path(task), class: "flex items-center justify-between py-2 border-b border-gray-50 last:border-0 hover:bg-gray-50 rounded-lg px-2" do %>
+          <div class="flex items-center gap-2">
+            <span class="text-xl"><%= task.emoji %></span>
+            <div>
+              <span class="text-sm text-gray-700"><%= task.name %></span>
+              <% unless task.active? %>
+                <span class="ml-1 text-xs bg-gray-100 text-gray-400 rounded px-1">非表示</span>
+              <% end %>
+            </div>
+          </div>
+          <span class="text-sm text-pink-400 font-medium">+<%= task.points %>pt →</span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%# スコアルール設定 %>
+<div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <p class="font-bold text-gray-700">🏆 スコアルール</p>
+    <%= link_to "編集", edit_score_setting_path, class: "text-sm text-pink-500 font-medium" %>
+  </div>
+  <% setting = ScoreSetting.current %>
+  <div class="space-y-2 text-sm text-gray-600">
+    <div class="flex justify-between"><span>💴 お小遣い予算内</span><span class="font-medium"><%= setting.allowance_points %>点</span></div>
+    <div class="flex justify-between"><span>🍱 食費予算内</span><span class="font-medium"><%= setting.food_points %>点</span></div>
+    <div class="flex justify-between"><span>🍽️ 外食 <%= setting.dining_out_limit %>回以内</span><span class="font-medium"><%= setting.dining_out_points %>点</span></div>
+    <% if setting.task_points > 0 %>
+      <div class="flex justify-between"><span>📝 タスク達成（上限）</span><span class="font-medium"><%= setting.task_points %>点</span></div>
+    <% end %>
+  </div>
+</div>
+
+<%# 予算設定リンク %>
+<div class="bg-white rounded-2xl shadow-sm p-4">
+  <p class="font-bold text-gray-700 mb-3">📊 今月の予算</p>
+  <%= link_to edit_monthly_budget_path(Date.today.strftime("%Y-%m")), class: "flex items-center justify-between text-sm text-gray-600 hover:text-pink-500 transition-colors" do %>
+    <span><%= Date.today.strftime("%Y年%m月") %>の予算を編集</span>
+    <span>→</span>
+  <% end %>
+</div>

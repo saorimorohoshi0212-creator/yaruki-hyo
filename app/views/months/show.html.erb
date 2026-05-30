@@ -1,0 +1,88 @@
+<div class="flex items-center gap-2 mb-4">
+  <%= link_to "← 戻る", months_path, class: "text-pink-500 text-sm" %>
+  <h1 class="text-xl font-bold text-gray-800"><%= @year_month.sub("-", "年").concat("月") %></h1>
+</div>
+
+<%# スコアカード %>
+<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <p class="font-bold text-gray-700">スコア</p>
+    <div class="text-right">
+      <p class="text-4xl font-bold <%= @score_label[:color] %>"><%= @score %><span class="text-lg">点</span></p>
+      <p class="text-sm <%= @score_label[:color] %>"><%= @score_label[:emoji] %> <%= @score_label[:label] %></p>
+    </div>
+  </div>
+  <div class="w-full bg-gray-100 rounded-full h-3">
+    <div class="h-3 rounded-full bg-gradient-to-r from-pink-400 to-pink-600" style="width: <%= @score %>%"></div>
+  </div>
+  <div class="mt-3 space-y-1 text-sm text-gray-600">
+    <% if @score_details[:allowance] %>
+      <div class="flex justify-between">
+        <span>💴 お小遣い</span>
+        <span class="font-medium <%= @score_details[:allowance][:passed] ? 'text-green-500' : 'text-gray-400' %>">
+          <%= @score_details[:allowance][:passed] ? "達成 +#{@score_details[:allowance][:earned]}点" : "未達成" %>
+        </span>
+      </div>
+    <% end %>
+    <% if @score_details[:food] %>
+      <div class="flex justify-between">
+        <span>🍱 食費</span>
+        <span class="font-medium <%= @score_details[:food][:passed] ? 'text-green-500' : 'text-gray-400' %>">
+          <%= @score_details[:food][:passed] ? "達成 +#{@score_details[:food][:earned]}点" : "未達成" %>
+        </span>
+      </div>
+    <% end %>
+    <% if @score_details[:dining_out] %>
+      <div class="flex justify-between">
+        <span>🍽️ 外食 <%= @score_details[:dining_out][:count] %>回</span>
+        <span class="font-medium <%= @score_details[:dining_out][:passed] ? 'text-green-500' : 'text-gray-400' %>">
+          <%= @score_details[:dining_out][:passed] ? "達成 +#{@score_details[:dining_out][:earned]}点" : "未達成" %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# 月サマリー %>
+<div class="grid grid-cols-2 gap-3 mb-4">
+  <div class="bg-white rounded-2xl shadow-sm p-4">
+    <p class="text-xs text-gray-400">💴 お小遣い</p>
+    <p class="text-lg font-bold text-gray-800"><%= number_with_delimiter(@allowance_spent) %>円</p>
+    <% if @budget.allowance_budget.present? && @budget.allowance_budget > 0 %>
+      <p class="text-xs text-gray-400">/ <%= number_with_delimiter(@budget.allowance_budget) %>円</p>
+    <% end %>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm p-4">
+    <p class="text-xs text-gray-400">🍱 食費</p>
+    <p class="text-lg font-bold text-gray-800"><%= number_with_delimiter(@food_spent) %>円</p>
+    <% if @budget.food_budget.present? && @budget.food_budget > 0 %>
+      <p class="text-xs text-gray-400">/ <%= number_with_delimiter(@budget.food_budget) %>円</p>
+    <% end %>
+  </div>
+</div>
+
+<%# 明細 %>
+<div class="bg-white rounded-2xl shadow-sm divide-y divide-gray-50">
+  <div class="px-4 py-3">
+    <p class="font-bold text-gray-700 text-sm">支出明細</p>
+  </div>
+  <% if @expenses.empty? %>
+    <p class="text-center text-gray-400 text-sm py-6">記録がありません</p>
+  <% else %>
+    <% @expenses.each do |expense| %>
+      <div class="flex items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="text-xl"><%= expense.food? ? "🍱" : "💴" %></span>
+          <div>
+            <p class="text-sm text-gray-700">
+              <%= expense.memo.present? ? expense.memo : (expense.food? ? "食費" : "お小遣い") %>
+              <% if expense.dining_out? %><span class="ml-1 text-xs bg-orange-100 text-orange-500 rounded px-1">外食</span><% end %>
+            </p>
+            <p class="text-xs text-gray-400"><%= expense.date.strftime("%m/%d") %></p>
+          </div>
+        </div>
+        <p class="text-sm font-bold text-gray-800">-<%= number_with_delimiter(expense.amount) %>円</p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

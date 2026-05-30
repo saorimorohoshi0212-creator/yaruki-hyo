@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title>やる気表</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="やる気表">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen pb-20">
+    <% if notice %>
+      <div class="fixed top-0 left-0 right-0 z-50 bg-green-500 text-white text-center py-2 text-sm">
+        <%= notice %>
+      </div>
+    <% end %>
+
+    <main class="max-w-lg mx-auto px-4 pt-4">
+      <%= yield %>
+    </main>
+
+    <%# ボトムナビ %>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center h-16 z-40">
+      <%= link_to root_path, class: "flex flex-col items-center text-xs gap-1 #{controller_name == 'dashboard' ? 'text-pink-500' : 'text-gray-400'}" do %>
+        <span class="text-xl">🏠</span>
+        <span>ホーム</span>
+      <% end %>
+      <%= link_to new_expense_path, class: "flex flex-col items-center text-xs gap-1 #{controller_name == 'expenses' && action_name == 'new' ? 'text-pink-500' : 'text-gray-400'}" do %>
+        <span class="text-xl">💰</span>
+        <span>記録</span>
+      <% end %>
+      <%= link_to expenses_path, class: "flex flex-col items-center text-xs gap-1 #{controller_name == 'expenses' && action_name != 'new' ? 'text-pink-500' : 'text-gray-400'}" do %>
+        <span class="text-xl">📋</span>
+        <span>明細</span>
+      <% end %>
+      <%= link_to months_path, class: "flex flex-col items-center text-xs gap-1 #{controller_name == 'months' ? 'text-pink-500' : 'text-gray-400'}" do %>
+        <span class="text-xl">📅</span>
+        <span>履歴</span>
+      <% end %>
+      <%= link_to tasks_path, class: "flex flex-col items-center text-xs gap-1 #{controller_name == 'tasks' ? 'text-pink-500' : 'text-gray-400'}" do %>
+        <span class="text-xl">⚙️</span>
+        <span>設定</span>
+      <% end %>
+    </nav>
+  </body>
+</html>
